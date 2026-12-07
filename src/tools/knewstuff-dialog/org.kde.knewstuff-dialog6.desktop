@@ -44,6 +44,7 @@ Comment[sv]=Uppvisning av nedladdningsfunktionalitet för Heta nyheter
 Comment[tr]=KNewStuff eklenti indirme işlevi için örnek
 Comment[ug]=KNewStuff قوشۇلما چۈشۈرۈش ئىقتىدارىنى كۆرگەزمە قىلىدۇ
 Comment[uk]=Демонстрація можливості отримання додатків у KNewStuff
+Comment[uz]=KNewStuff qöşimçalarini yuklab oliş funksiyasi namoyişi
 Comment[zh_CN]=演示 KNewStuff 的附加组件下载功能
 Comment[zh_TW]=KNewStuff 外掛程式下載功能的展示
 Exec=knewstuff-dialog6
@@ -90,6 +91,7 @@ Name[sv]=Heta nyheter dialogruta
 Name[tr]=KNewStuff İletişim Kutusu
 Name[ug]=KNewStuff سۆزلەشكۈسى
 Name[uk]=Вікно KNewStuff
+Name[uz]=KNewStuff muloqot oynasi
 Name[zh_CN]=KNewStuff 对话框
 Name[zh_TW]=KNewStuff 對話框
 # This is more of an internal utility, so hide it from users
