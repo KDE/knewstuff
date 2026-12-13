@@ -161,6 +161,10 @@ install(
     COMPONENT Devel
 )
 
+if (NOT BUILD_SHARED_LIBS)
+    install(TARGETS knscore_jobs_static EXPORT KF6NewStuffCoreTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+endif()
+
 ecm_generate_qdoc(KF6NewStuffCore knewstuffcore.qdocconf)
 
 ecm_add_installed_library_check(KF6NewStuffCore
