@@ -10,13 +10,15 @@ find_dependency(KF6Attica "@KF_DEP_VERSION@")
 find_dependency(KF6CoreAddons "@KF_DEP_VERSION@")
 
 if (NOT @BUILD_SHARED_LIBS@)
+    find_dependency(Qt6Xml @REQUIRED_QT_VERSION@)
+
     find_dependency(KF6I18n "@KF_DEP_VERSION@")
     find_dependency(KF6Archive "@KF_DEP_VERSION@")
     find_dependency(KF6Package "@KF_DEP_VERSION@")
     find_dependency(KF6Config "@KF_DEP_VERSION@")
 
     if(@KF6Syndication_FOUND@)
-            find_dependency(KF6Syndication "@KF_VERSION@")
+        find_dependency(KF6Syndication "@KF_DEP_VERSION@")
     endif()
 endif()
 
