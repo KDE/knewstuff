@@ -129,7 +129,7 @@ QSharedPointer<Cache2> Cache2::getCache(const QString &appName)
 
     QSharedPointer<Cache2> p(new Cache2(appName));
     s_caches()->insert(appName, QWeakPointer<Cache2>(p));
-    QObject::connect(p.data(), &QObject::destroyed, [appName] {
+    QObject::connect(p.data(), &QObject::destroyed, p.data(), [appName] {
         if (auto cache = s_caches()) {
             cache->remove(appName);
         }

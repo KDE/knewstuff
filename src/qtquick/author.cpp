@@ -77,9 +77,9 @@ Author::Author(QObject *parent)
     : QObject(parent)
     , d(new AuthorPrivate(this))
 {
-    connect(this, &Author::engineChanged, &Author::dataChanged);
-    connect(this, &Author::providerIdChanged, &Author::dataChanged);
-    connect(this, &Author::usernameChanged, &Author::dataChanged);
+    connect(this, &Author::engineChanged, this, &Author::dataChanged);
+    connect(this, &Author::providerIdChanged, this, &Author::dataChanged);
+    connect(this, &Author::usernameChanged, this, &Author::dataChanged);
 }
 
 Author::~Author() = default;
