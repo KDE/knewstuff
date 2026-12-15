@@ -267,28 +267,22 @@ Entry::List Cache2::requestFromCache(const KNSCore::SearchRequest &request)
 
 void KNSCore::Cache2::removeDeletedEntries()
 {
-    QMutableSetIterator<KNSCore::Entry> i(d->cache);
-    while (i.hasNext()) {
-        const KNSCore::Entry &entry = i.next();
-        bool installedFileExists{false};
+    auto entryHasInstalledFiled = [](const KNSCore::Entry &entry) {
         const QStringList installedFiles = entry.installedFiles();
         for (const auto &installedFile : installedFiles) {
             // Handle the /* notation, BUG: 425704
             if (installedFile.endsWith(QLatin1String("/*"))) {
                 if (QDir(installedFile.left(installedFile.size() - 2)).exists()) {
-                    installedFileExists = true;
-                    break;
+                    return true;
                 }
             } else if (QFile::exists(installedFile)) {
-                installedFileExists = true;
-                break;
+                return true;
             }
         }
-        if (!installedFileExists) {
-            i.remove();
-            d->dirty = true;
-        }
-    }
+        return false;
+    };
+    const auto removedCount = d->cache.removeIf(entryHasInstalledFiled);
+    d->dirty = removedCount > 0;
     writeRegistry();
 }
 
