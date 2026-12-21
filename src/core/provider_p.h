@@ -4,6 +4,8 @@
 // SPDX-FileCopyrightText: 2009 Jeremy Whiting <jpwhiting@kde.org>
 // SPDX-FileCopyrightText: 2009 Frederik Gladhorn <gladhorn@kde.org>
 
+#pragma once
+
 #include "provider.h"
 
 #include <KLocalizedString>
