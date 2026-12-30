@@ -169,7 +169,7 @@ Uncompress can be one of: `always`, `never`, `archive`, `surdir`, or `kpackage`:
 Depending on store categories, downloaded content might be of more intrinsically innocuous nature such as Images or simple text files—or potentially more security-sensitive, for instance containing executable JavaScript code.
 For this reason, the `ContentWarning` key can be set to one of two values appropriate for the content type:
 * `Static`: for static contents such as images (this is the default value).
-* `Executable`: for content that can include executable scripts such as JavaScript or QML, or textual metadata like .desktop files that can specify executables which will then be run by the application.
+* `Executables`: for content that can include executable scripts such as JavaScript or QML, or textual metadata like .desktop files that can specify executables which will then be run by the application.
 
 ### Entry and Download Item Tag Filter
 
