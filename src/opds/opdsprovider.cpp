@@ -1,5 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2021 Wolthera van Hövell tot Westerflier <griffinvalley@gmail.com>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.1-only OR LGPL-3.0-only OR LicenseRef-KDE-Accepted-LGPL
 */
@@ -20,6 +21,7 @@
 #include "searchpreset.h"
 #include "searchpreset_p.h"
 #include "tagsfilterchecker.h"
+#include "urlsecurity_p.h"
 
 namespace KNSCore
 {
@@ -589,7 +591,10 @@ void OPDSProvider::loadEntries(const KNSCore::SearchRequest &request)
             connect(d->xmlLoader, &XmlLoader::signalLoaded, this, [this](const QDomDocument &doc) {
                 d->parseFeedData(doc);
             });
-            connect(d->xmlLoader, &XmlLoader::signalFailed, this, [this]() {
+            connect(d->xmlLoader, &XmlLoader::signalFailed, this, [this, url]() {
+                if (isInsecureUrl(url)) {
+                    Q_EMIT signalErrorCode(KNSCore::ErrorCode::ProviderError, secureLoadFailedMessage(url), url);
+                }
                 d->slotLoadingFailed();
             });
             d->xmlLoader->load(url);
@@ -619,7 +624,10 @@ void OPDSProvider::loadEntryDetails(const Entry &entry)
         connect(d->xmlLoader, &XmlLoader::signalLoaded, this, [this](const QDomDocument &doc) {
             d->parseFeedData(doc);
         });
-        connect(d->xmlLoader, &XmlLoader::signalFailed, this, [this]() {
+        connect(d->xmlLoader, &XmlLoader::signalFailed, this, [this, url]() {
+            if (isInsecureUrl(url)) {
+                Q_EMIT signalErrorCode(KNSCore::ErrorCode::ProviderError, secureLoadFailedMessage(url), url);
+            }
             d->slotLoadingFailed();
         });
         d->xmlLoader->load(url);

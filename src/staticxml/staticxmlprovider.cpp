@@ -4,12 +4,14 @@
     SPDX-FileCopyrightText: 2003-2007 Josef Spillner <spillner@kde.org>
     SPDX-FileCopyrightText: 2009 Jeremy Whiting <jpwhiting@kde.org>
     SPDX-FileCopyrightText: 2009-2010 Frederik Gladhorn <gladhorn@kde.org>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
 
 #include "staticxmlprovider_p.h"
 
+#include "urlsecurity_p.h"
 #include "xmlloader_p.h"
 
 #include "searchrequest_p.h"
@@ -163,7 +165,10 @@ void StaticXmlProvider::loadEntries(const KNSCore::SearchRequest &request)
             slotFeedFileLoaded(request, doc);
             Q_EMIT loadingDone(request);
         });
-        connect(loader, &XmlLoader::signalFailed, this, [this, request] {
+        connect(loader, &XmlLoader::signalFailed, this, [this, request, url] {
+            if (isInsecureUrl(url)) {
+                Q_EMIT signalErrorCode(KNSCore::ErrorCode::ProviderError, secureLoadFailedMessage(url), url);
+            }
             Q_EMIT loadingFailed(request);
         });
         loader->setFilter(request.d->filter);

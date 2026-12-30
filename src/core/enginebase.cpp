@@ -2,6 +2,7 @@
     SPDX-FileCopyrightText: 2007 Josef Spillner <spillner@kde.org>
     SPDX-FileCopyrightText: 2007-2010 Frederik Gladhorn <gladhorn@kde.org>
     SPDX-FileCopyrightText: 2009 Jeremy Whiting <jpwhiting@kde.org>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
@@ -34,6 +35,7 @@
 #include "searchrequest_p.h"
 #include "staticxml/staticxmlprovider_p.h"
 #include "transaction.h"
+#include "urlsecurity_p.h"
 #include "xmlloader_p.h"
 
 using namespace KNSCore;
@@ -350,9 +352,9 @@ void EngineBase::providerInitialized([[maybe_unused]] Provider *p)
 
 void EngineBase::slotProvidersFailed()
 {
-    Q_EMIT signalErrorCode(KNSCore::ErrorCode::ProviderError,
-                           i18n("Loading of providers from file: %1 failed", d->providerFileUrl.toString()),
-                           d->providerFileUrl);
+    const QString message = isInsecureUrl(d->providerFileUrl) ? secureLoadFailedMessage(d->providerFileUrl)
+                                                              : i18n("Loading of providers from file: %1 failed", d->providerFileUrl.toString());
+    Q_EMIT signalErrorCode(KNSCore::ErrorCode::ProviderError, message, d->providerFileUrl);
 }
 
 void EngineBase::slotProviderFileLoaded(const QDomDocument &doc)

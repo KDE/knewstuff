@@ -1,4 +1,6 @@
 # SPDX-FileCopyrightText: Alexander Lohnau <alexander.lohnau@gmx.de>
+# SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
+# 
 # SPDX-License-Identifier: BSD-2-Clause
 
 remove_definitions(-DQT_NO_CAST_FROM_ASCII)
@@ -24,5 +26,9 @@ if(LINUX) # fails on freebsd for unknown reasons
 endif()
 
 target_link_libraries(knewstuffenginetest knewstuff_qml_STATIC)
+
+if(KF6Syndication_FOUND)
+    target_compile_definitions(installationtest PRIVATE SYNDICATION_FOUND)
+endif()
 
 set_tests_properties(knewstuff-installationtest PROPERTIES ENVIRONMENT "LANG=C")

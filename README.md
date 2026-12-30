@@ -113,6 +113,9 @@ the knsrc filename to the end user, which likely will not be what you are intend
 
 ### ProvidersUrl
 
+The URL of the file listing the content providers to use. Remote URLs should use HTTPS: `http://` URLs are
+upgraded to it, so servers which do not support HTTPS will not work.
+
 To use a local providers file instead of a remote one, you can set `UseLocalProvidersFile=true` instead of
 ProvidersUrl. An example of where this would be useful is if you wish to use an
 [OPDS feed](https://wiki.mobileread.com/wiki/OPDS). These are likely to not have a providers file, and if you

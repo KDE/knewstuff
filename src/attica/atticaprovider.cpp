@@ -1,5 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2009-2010 Frederik Gladhorn <gladhorn@kde.org>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
@@ -28,6 +29,7 @@
 #include "atticarequester_p.h"
 #include "categorymetadata.h"
 #include "categorymetadata_p.h"
+#include "urlsecurity_p.h"
 
 using namespace Attica;
 
@@ -81,6 +83,20 @@ bool AtticaProvider::setProviderXML(const QDomElement &xmldata)
     qCDebug(KNEWSTUFFCORE) << "setting provider xml" << doc.toString();
 
     doc.appendChild(xmldata.cloneNode(true));
+
+    // Attica does its own networking, so the location has to be upgraded to HTTPS before it gets to see it
+    const QDomNodeList locations = doc.elementsByTagName(QStringLiteral("location"));
+    for (int i = 0; i < locations.count(); ++i) {
+        QDomElement location = locations.at(i).toElement();
+        const QUrl url(location.text().trimmed());
+        if (isInsecureUrl(url)) {
+            qCWarning(KNEWSTUFFCORE) << "Using HTTPS instead of the insecure URL" << url.toDisplayString();
+            QDomElement secureLocation = doc.createElement(QStringLiteral("location"));
+            secureLocation.appendChild(doc.createTextNode(secureUrl(url).toString(QUrl::FullyEncoded)));
+            location.parentNode().replaceChild(secureLocation, location);
+        }
+    }
+
     m_providerManager.addProviderFromXml(doc.toString());
 
     if (!m_providerManager.providers().isEmpty()) {

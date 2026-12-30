@@ -1,5 +1,6 @@
 /*
     SPDX-FileCopyrightText: 2016 Dan Leinir Turthra Jensen <admin@leinir.dk>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
@@ -8,6 +9,7 @@
 
 #include "knewstuff_version.h"
 #include "knewstuffcore_debug.h"
+#include "urlsecurity_p.h"
 
 #include <QCoreApplication>
 #include <QFile>
@@ -101,6 +103,16 @@ void HTTPWorker::setUrl(const QUrl &url)
     d->source = url;
 }
 
+// All requests have to use the URL returned from here, so that nothing is fetched over an insecure connection
+static QUrl requestUrl(const QUrl &url)
+{
+    const QUrl secure = secureUrl(url);
+    if (secure != url) {
+        qCWarning(KNEWSTUFFCORE) << "Using HTTPS instead of the insecure URL" << url.toDisplayString();
+    }
+    return secure;
+}
+
 static void addUserAgent(QNetworkRequest &request)
 {
     QString agentHeader = QStringLiteral("KNewStuff/" KNEWSTUFF_VERSION_STRING);
@@ -130,7 +142,7 @@ void HTTPWorker::startRequest()
         return;
     }
 
-    QNetworkRequest request(d->source);
+    QNetworkRequest request(requestUrl(d->source));
     addUserAgent(request);
     d->reply.reset(s_httpWorkerNAM->get(request));
     connect(d->reply.get(), &QNetworkReply::readyRead, this, &HTTPWorker::handleReadyRead);
@@ -181,7 +193,7 @@ void HTTPWorker::handleFinished()
         if (d->redirectUrl.scheme().startsWith(QLatin1String("http"))) {
             qCDebug(KNEWSTUFFCORE) << d->reply->url().toDisplayString() << "was redirected to" << d->redirectUrl.toDisplayString() << fromCache
                                    << d->reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-            QNetworkRequest request(d->redirectUrl);
+            QNetworkRequest request(requestUrl(d->redirectUrl));
             addUserAgent(request);
             d->reply.reset(s_httpWorkerNAM->get(request));
             connect(d->reply.get(), &QNetworkReply::readyRead, this, &HTTPWorker::handleReadyRead);
