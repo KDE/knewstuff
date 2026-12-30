@@ -2,6 +2,7 @@
     This file is part of KNewStuff2.
     SPDX-FileCopyrightText: 2007 Josef Spillner <spillner@kde.org>
     SPDX-FileCopyrightText: 2009 Frederik Gladhorn <gladhorn@kde.org>
+    SPDX-FileCopyrightText: 2026 Kristen McWilliam <kristen@kde.org>
 
     SPDX-License-Identifier: LGPL-2.1-or-later
 */
@@ -170,7 +171,15 @@ void KNSCore::Installation::install(KNSCore::Entry entry, const QString &downloa
         return;
     }
 
-    // TODO Add async checksum verification
+    // TODO: Ideally we would verify the authenticity of the downloaded file here, before anything is
+    // extracted, installed, or passed to an installation command. This can't be solved in KNewStuff alone:
+    // - A checksum supplied by the provider only detects corruption, or tampering by a separate file host.
+    //   It can't protect against the provider itself, as that controls both the file and the checksum.
+    // - Protecting against a compromised provider needs signatures made with keys the provider doesn't
+    //   control, which requires signing support in the stores and upload tools, and a way to distribute,
+    //   trust, and revoke those keys.
+    // Until that infrastructure exists we rely on HTTPS and on trusting the provider. See "Security
+    // Considerations" in README.md.
 
     QString targetPath = targetInstallationPath();
     QStringList installedFiles = installDownloadedFileAndUncompress(entry, downloadedFile, targetPath);

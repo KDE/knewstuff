@@ -114,7 +114,8 @@ the knsrc filename to the end user, which likely will not be what you are intend
 ### ProvidersUrl
 
 The URL of the file listing the content providers to use. Remote URLs should use HTTPS: `http://` URLs are
-upgraded to it, so servers which do not support HTTPS will not work.
+upgraded to it, so servers which do not support HTTPS will not work. See
+[Security Considerations](#security-considerations).
 
 To use a local providers file instead of a remote one, you can set `UseLocalProvidersFile=true` instead of
 ProvidersUrl. An example of where this would be useful is if you wish to use an
@@ -256,3 +257,23 @@ is done for Plasma themes:
 Using KPackage support will automatically enable the removal of dead entries option. You can override this if you
 want to, by explicitly adding `RemoveDeadEntries=false` to your knsrc file, though this would likely result in your
 knewstuff cache to end up out of sync at some point.
+
+## Security Considerations
+
+KNewStuff does not verify the authenticity of the content it downloads. There is no signature or checksum
+verification, and any such information supplied by a provider is ignored. Security instead relies on:
+
+* **HTTPS**, which protects against tampering in transit. Provider files, provider feeds and APIs, and downloaded
+  content are always requested using HTTPS, even if their URL uses `http://`. Local files and loopback addresses
+  (such as `localhost`) are exempt.
+* **Trust in the provider**. A malicious or compromised provider can serve arbitrary content, so only configure
+  providers you trust. As content is commonly uploaded by third parties, trusting the provider also does not mean
+  that each item it offers is safe.
+
+Some types of content contain code, which may run when the content is used, or already during installation if the
+`InstallationCommand` runs scripts from the downloaded content. If this applies to your content, set
+[ContentWarning](#contentwarning) to `Executables` so that users are warned to treat it like any other program.
+
+Verifying content independently of the provider would be desirable, but needs signing support in the stores and
+upload tools, as well as a way to distribute, trust, and revoke keys. A checksum supplied by the provider would not
+be a substitute, as whoever controls the provider can change both the content and its checksum.
